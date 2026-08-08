@@ -1,3 +1,5 @@
+
+
 # Claude Workflow (cw)
 
 **Let Claude Code remember your work across context resets.**
@@ -112,8 +114,8 @@ Apache-2.0
 
 ## 📞 Support
 
-- **Issues**: [GitHub Issues](https://github.com/your-org/claude-workflow/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/your-org/claude-workflow/discussions)
+- **Issues**: [GitHub Issues](https://github.com/zhao-newname/claude-workflow/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/zhao-newname/claude-workflow/discussions)
 - **Documentation**: [docs/](docs/)
 
 ---
