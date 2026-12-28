@@ -1,0 +1,21 @@
+{
+  "_note": "本机 Agent/模型偏好顺序（不进项目 git）。派活前先探活：仅选当前环境启用且 canRunChildTask=true 的项；项目有明文 lock 红线时以项目为准。",
+  "exclude": [
+    "opencode-go/deepseek-v4-pro",
+    "[\"opencode-go\",\"deepseek-v4-pro\"]"
+  ],
+  "roles": {
+    "roundtable": [
+      { "provider": "codex", "model": "gpt-6.3-astra", "options": { "reasoningEffort": "high" } },
+      { "provider": "dsh-acp", "model": "[\"opencode-go\",\"deepseek-v4.1-flash\"]", "options": { "reasoning_effort": "high" } }
+    ],
+    "reviewer": [
+      { "provider": "codex", "model": "gpt-6.3-astra", "options": { "reasoningEffort": "high" } },
+      { "provider": "dsh-acp", "model": "[\"opencode-go\",\"deepseek-v4.1-flash\"]", "options": { "reasoning_effort": "high" } }
+    ],
+    "executor": [
+      { "provider": "dsh-acp", "model": "[\"opencode-go\",\"deepseek-v4.1-flash\"]", "options": { "reasoning_effort": "high" } },
+      { "provider": "opencode", "model": "opencode-go/deepseek-v4.1-flash", "options": { "variant": "high" } }
+    ]
+  }
+}
