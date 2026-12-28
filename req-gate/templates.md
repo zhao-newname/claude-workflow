@@ -6,11 +6,12 @@
 # DISCOVERY-<id>
 PROBLEM: <用户原话≤2句> ｜ 真问题：<一句，禁“优化/完善”>
 EVIDENCE: <file:line / 命令输出 / 真实样本，1-5条>
-DECISION: <选定方向一句，不写实现> ｜ 代价：<一句>
+DECISION: <只写 1 个最小闭环方向，不写实现> ｜ 代价：<一句>
 REJECTED: <被否方向 — 一句理由>
 ASSUMPTION: <未证实假设，阶段2必须反查>
 SCOPE_OUT: <明确不做，≤3条>
-OPEN_QUESTIONS: <仍需人拍板，有才写，≤3条>
+LATER: <超范围灵感停放区，不进本轮，≤2行，有才写>
+OPEN_QUESTIONS: <仍需人拍板，有才写，≤2条>
 ```
 
 ## 2. 阶段 2 Delta 块（追加到现有 `PLAN.md` 末尾，不重写全文；旧块只读不改）
