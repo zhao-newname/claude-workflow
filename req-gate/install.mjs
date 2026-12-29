@@ -60,9 +60,12 @@ function ensureSymlink(sourceDir, linkPath) {
   return `linked:${linkPath}`;
 }
 
-function ensurePointer(mdPath, skillMdRef) {
+function ensurePointer(mdPath, skillMdRef, hasDelivery) {
   fs.mkdirSync(path.dirname(mdPath), { recursive: true });
-  const line = `${POINTER_MARKER}- 需求有多义、碰资金/权限/生产/账本红线、新增依赖外部输入的硬门禁，或用户说「先讨论/别急着写」时，先读 \`${skillMdRef}\`。`;
+  const delivery = hasDelivery
+    ? ` 开发新功能、修故障、续做已定任务或交付前，按 \`${skillMdRef.replace('/req-gate/', '/verify-delivery/')}\` 确立验收用例/复现、修复并复验。`
+    : '';
+  const line = `${POINTER_MARKER}- 需求有多义、碰资金/权限/生产/账本红线、新增依赖外部输入的硬门禁，或用户说「先讨论/别急着写」时，先读 \`${skillMdRef}\`。${delivery}`;
   const existing = fs.existsSync(mdPath) ? fs.readFileSync(mdPath, 'utf8') : '';
   if (existing.includes(POINTER_MARKER)) {
     const next = existing.replace(new RegExp(`${POINTER_MARKER}[^\\n]*`), () => line);
@@ -87,8 +90,14 @@ function ensureRolesConfig(opts) {
 
 function installGlobal(opts) {
   const actions = [];
+  const delivery = path.resolve(opts.skillSource, '../verify-delivery');
+  const hasDelivery = fs.existsSync(path.join(delivery, 'SKILL.md'));
+  function linkSkills(link) {
+    actions.push(ensureSymlink(opts.skillSource, link));
+    if (hasDelivery) actions.push(ensureSymlink(delivery, path.join(path.dirname(link), 'verify-delivery')));
+  }
   const universalLink = path.join(opts.home, '.agents', 'skills', 'req-gate');
-  actions.push(ensureSymlink(opts.skillSource, universalLink));
+  linkSkills(universalLink);
   actions.push(ensureRolesConfig(opts));
 
   const harnesses = [
@@ -122,8 +131,8 @@ function installGlobal(opts) {
       actions.push(`skipped_missing_harness:${h.root}`);
       continue;
     }
-    if (h.link) actions.push(ensureSymlink(opts.skillSource, h.link));
-    if (h.ruleFile) actions.push(ensurePointer(h.ruleFile, h.skillRef));
+    if (h.link) linkSkills(h.link);
+    if (h.ruleFile) actions.push(ensurePointer(h.ruleFile, h.skillRef, hasDelivery));
   }
   return actions;
 }

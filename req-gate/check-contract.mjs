@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Zero-dependency mechanical gate for req-gate contracts and review receipts.
 // Usage:
+//   node check-contract.mjs approval <receipt-file-or--> --author <provider> --reviewer <provider> --source <ref>
 //   node check-contract.mjs task <approved-task.json|-> [--root <repo>] [--check-staged]
 //   node check-contract.mjs receipt <receipt-file-or--> [--max-lines <n>] [--author <provider> --reviewer <provider> --source <ref>] [--format-only]
 import { execFileSync } from 'node:child_process';
@@ -455,11 +456,16 @@ try {
     const task = JSON.parse(raw);
     const rootDir = opts.root || (target !== '-' ? path.dirname(path.resolve(target)) : null);
     process.exit(printResult(checkTask(task, rootDir, opts.checkStaged)));
-  } else if (cmd === 'receipt') {
+  } else if (cmd === 'receipt' || cmd === 'approval') {
+    if (cmd === 'approval' && opts.formatOnly) throw new Error('approval 不接受 --format-only');
     const raw = readInput(target);
-    process.exit(printResult(checkReceipt(raw, opts)));
+    const result = checkReceipt(raw, opts);
+    if (cmd === 'approval' && !result.errors.length && raw.trimStart().startsWith('REJECT')) {
+      result.errors.push({ code: 'review_rejected', msg: '审查未通过', fix: '按回执修复并复验，取得针对当前版本的新回执' });
+    }
+    process.exit(printResult(result));
   } else {
-    throw new Error('用法: node check-contract.mjs <task|receipt> <file|-> [--root <dir>] [--check-staged] [--max-lines <n>] [--author <p> --reviewer <p> --source <ref>]');
+    throw new Error('用法: node check-contract.mjs <task|receipt|approval> <file|-> [--root <dir>] [--check-staged] [--max-lines <n>] [--author <p> --reviewer <p> --source <ref>]');
   }
 } catch (error) {
   console.error(`ERROR ${error instanceof Error ? error.message : String(error)}`);

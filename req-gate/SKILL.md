@@ -38,13 +38,17 @@ description: "需求挖掘讨论（多模型圆桌）与需求→契约转换（
    ```bash
    node <skill-dir>/check-contract.mjs task <approved-task.json> --root <repo>
    ```
-5. 用 [prompts.md](prompts.md) 的 **「阶段 2 转换挑刺」** 让独立模型审 1 轮（≤6 行，首行 `APPROVE` / `REJECT`），并用命令校验回执（**必带 `--author/--reviewer/--source` 防自审**）：
+5. 用 [prompts.md](prompts.md) 的 **「阶段 2 转换挑刺」** 让独立模型审 1 轮（≤6 行，首行 `APPROVE` / `REJECT`），并用命令校验回执（核对实际模型、审查来源与当前变更；同一模型换渠道不算独立。命令只核对声明和结论）：
    ```bash
-   node <skill-dir>/check-contract.mjs receipt <receipt-file> --author <author-provider> --reviewer <reviewer-provider> --source <thread-link>
+   node <skill-dir>/check-contract.mjs approval <receipt-file> --author <author-provider> --reviewer <reviewer-provider> --source <thread-link>
    ```
 6. 机械门 + `APPROVE` + 用户确认后，才允许进入阶段 3（新上下文只读契约卡 + 派生 `context`，**不带圆桌流水**）。
 
-## 3. 阶段 4 出口三态（回环规则）
+## 3. 阶段 3 执行与阶段 4 验收
+
+获准后按 [verify-delivery](../verify-delivery/SKILL.md) 从用户入口验证。修复后重跑原例，按项目规定审查。任务检查通过只说明契约结构合规，`receipt` 通过只说明回执有效；需要放行时用 `approval`，REJECT 返回执行方。不得以检查通过替代业务结果或人工授权。
+
+### 出口三态
 
 - `DONE`：业务结果成立即停。
 - `BLOCKED_ON_HUMAN`：必须填写具名 `ownerAction` + `verifyCheck`；**禁止刷无变化心跳**。

@@ -362,6 +362,11 @@ test('install.mjs is idempotent for global links/pointers and skips non-git dirs
     assert.equal(fs.lstatSync(path.join(fakeHome, '.codex', 'skills', 'req-gate')).isSymbolicLink(), true);
     assert.equal(fs.lstatSync(path.join(fakeHome, '.agents', 'skills', 'req-gate')).isSymbolicLink(), true);
     assert.equal(fs.lstatSync(path.join(fakeHome, '.gemini', 'config', 'skills', 'req-gate')).isSymbolicLink(), true);
+    for (const base of ['.codex', '.agents', '.gemini/config']) {
+      const skill = path.join(fakeHome, base, 'skills', 'verify-delivery');
+      assert.equal(fs.realpathSync(skill), path.resolve(__dirname, '../verify-delivery'));
+      assert.ok(fs.existsSync(path.join(skill, 'verify.mjs')));
+    }
     assert.equal(fs.existsSync(path.join(fakeHome, '.config', 'req-gate', 'roles.json')), true);
     assert.equal(fs.readFileSync(path.join(fakeHome, '.config', 'opencode', 'AGENTS.md'), 'utf8').match(/<!-- req-gate -->/g)?.length, 1);
 
@@ -372,6 +377,8 @@ test('install.mjs is idempotent for global links/pointers and skips non-git dirs
     );
     assert.equal(r2.status, 0, r2.stderr);
     assert.match(r2.stdout, /unchanged:/);
+    assert.doesNotMatch(r2.stdout, /^(updated|appended|linked):/m);
+    assert.match(fs.readFileSync(path.join(fakeHome, '.config', 'opencode', 'AGENTS.md'), 'utf8'), /verify-delivery\/SKILL.md/);
     assert.match(r2.stdout, /inserted_before_exit:|appended_hook:/);
     const hookContent = fs.readFileSync(path.join(gitRepo, '.git', 'hooks', 'pre-commit'), 'utf8');
     assert.match(hookContent, /echo existing/);
@@ -408,4 +415,14 @@ test('install.mjs is idempotent for global links/pointers and skips non-git dirs
 
 test('CLI smoke: node --check passes', () => {
   execFileSync(process.execPath, ['--check', CHECKER]);
+});
+
+test('approval requires an independent APPROVE, not merely a valid receipt', () => {
+  const provenance = ['--author','codex','--reviewer','other','--source','review-1'];
+  const rejected = runCheck(['approval','-', ...provenance], 'REJECT\n- missing input\n');
+  assert.equal(rejected.status, 1, rejected.stderr);
+  assert.match(rejected.stderr, /review_rejected/);
+  assert.equal(runCheck(['approval','-','--format-only'], 'APPROVE').status, 2);
+  assert.equal(runCheck(['approval','-'], 'APPROVE').status, 1);
+  assert.equal(runCheck(['approval','-', ...provenance], 'APPROVE').status, 0);
 });

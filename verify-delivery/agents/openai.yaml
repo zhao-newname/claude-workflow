@@ -1,0 +1,4 @@
+interface:
+  display_name: "自主执行与验收"
+  short_description: "复现用户问题，修复后用同一入口验证结果并保留前后证据"
+  default_prompt: "用 $verify-delivery 完成已授权任务，修复并复验到可交付。"
