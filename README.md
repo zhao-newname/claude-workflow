@@ -1,4 +1,22 @@
-# Claude Workflow (cw)
+# Claude Workflow
+
+## 🤖 新环境一键部署（直接交给 AI）
+
+本仓库当前核心维护两套零依赖 Agent 工作流套件：
+- **`req-gate/`**：需求圆桌讨论、防发散刹车、契约可达性反查与跨模型独立审查门禁。
+- **`verify-delivery/`**：开发/修 Bug/交付前的正反例与复现锁（含测试防篡改 SHA-256 校验与独立黑盒复验闭环）。
+
+在新电脑或新环境里，直接把下面这句话发给你的 AI（Claude Code / Codex / OpenCode / T3 Code / Antigravity 等），它会自动拉取、自测、全局软链并核对本机模型配置：
+
+> 读取 https://github.com/zhao-newname/claude-workflow/blob/main/AI_SETUP.md 并按步骤在本机完成安装、自测与模型角色核对。
+
+- **AI 执行手册**：[AI_SETUP.md](AI_SETUP.md)
+- **人工速查手册**：[req-gate/HOW-TO-USE.md](req-gate/HOW-TO-USE.md)
+- **核心技能入口**：[req-gate/SKILL.md](req-gate/SKILL.md) ｜ [verify-delivery/SKILL.md](verify-delivery/SKILL.md)
+
+---
+
+## Legacy: Claude Workflow CLI (`cw`)
 
 **Let Claude Code remember your work across context resets.**
 

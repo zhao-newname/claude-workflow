@@ -42,7 +42,7 @@ description: "需求挖掘讨论（多模型圆桌）与需求→契约转换（
    ```bash
    node <skill-dir>/check-contract.mjs approval <receipt-file> --author <author-provider> --reviewer <reviewer-provider> --source <thread-link>
    ```
-6. 机械门 + `APPROVE` + 用户确认后，才允许进入阶段 3（新上下文只读契约卡 + 派生 `context`，**不带圆桌流水**）。
+6. 机械门 + `APPROVE` + 用户确认后，才允许进入阶段 3（优先由主协调自动派发独立子 Agent 获得干净上下文，只喂契约卡 + 派生 `context`，**不带圆桌流水**，不要让用户手动开新会话；仅在无子 Agent 能力且前文过长时才提示切新会话）。
 
 ## 3. 阶段 3 执行与阶段 4 验收
 
